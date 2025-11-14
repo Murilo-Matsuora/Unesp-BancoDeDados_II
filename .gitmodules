@@ -1,0 +1,3 @@
+[submodule "Trabalho/movies-bd2"]
+	path = Trabalho/movies-bd2
+	url = https://github.com/guihi1/movies-bd2.git

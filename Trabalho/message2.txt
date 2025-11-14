@@ -1,0 +1,577 @@
+drop table if exists episodio, temporada, funcoes, sites_oficiais, genero, indicado_direcao, indicado_atuacao, indicado_roteiro, atuacao, direcao, roteiro, produz, distribui, avalia, pessoaprodutora, diretor, ator, roteirista, pessoa, midia, serie, premiacao, produtora, usuario;
+
+
+create table usuario
+(
+  id integer primary key generated always as identity,
+  nome_usuario varchar(50) not null unique,
+  email varchar(100) not null unique,
+  senha varchar(255) not null
+);
+
+
+create table produtora
+(
+  id integer primary key generated always as identity,
+  nome varchar(100) not null,
+  cnpj varchar(18) not null unique,
+  data_de_fundacao date not null check (data_de_fundacao >= '1500-01-01'),
+  sede varchar(100) not null,
+  descricao text not null
+);
+
+
+create table premiacao
+(
+  id integer primary key generated always as identity,
+  nome varchar(100) not null,
+  ano int not null check (ano > 1700),
+  categoria varchar(100) not null,
+  descricao text not null,
+  organizacao varchar(100) not null,
+  unique(nome, ano, categoria)
+);
+
+
+create table serie
+(
+  id integer primary key generated always as identity,
+  faturamento float not null check (faturamento >= 0),
+  sinopse text not null,
+  nota numeric(3,1) not null check (nota >= 0 and nota <= 10),
+  numero_de_temporadas int not null check (numero_de_temporadas > 0),
+  ano_de_inicio int not null check (ano_de_inicio > 1700),
+  ano_de_fim int,
+  nome varchar(100) not null unique,
+  check(ano_de_inicio <= ano_de_fim or ano_de_fim is null)
+);
+
+
+create table midia
+(
+  id integer primary key generated always as identity,
+  enredo text not null,
+  titulo varchar(150) not null,
+  data_de_publicacao date not null check (data_de_publicacao >= '1700-01-01'),
+  pais_de_origem varchar(50) not null,
+  faixa_etaria_indicada int not null,
+  tipo varchar(20) not null, 
+  tempo_de_duracao float not null check (tempo_de_duracao > 0),
+  faturamento float not null check (faturamento >= 0),
+  unique(titulo, data_de_publicacao)
+);
+
+
+create table pessoa
+(
+  id integer primary key generated always as identity,
+  nome varchar(100) not null,
+  data_de_nascimento date not null check (data_de_nascimento >= '1700-01-01'),
+  altura numeric(3,2) not null check (altura > 0 and altura < 3),
+  local_de_nascimento varchar(100) not null,
+  unique(nome, data_de_nascimento)
+);
+
+
+create table roteirista
+(
+  id integer primary key generated always as identity,
+  pessoa_id int not null unique,
+  foreign key (pessoa_id) references pessoa(id) on delete cascade
+);
+
+
+create table ator
+(
+  id integer primary key generated always as identity,
+  pessoa_id int not null unique,
+  foreign key (pessoa_id) references pessoa(id) on delete cascade
+);
+
+
+create table diretor
+(
+  id integer primary key generated always as identity,
+  pessoa_id int not null unique,
+  foreign key (pessoa_id) references pessoa(id) on delete cascade
+);
+
+
+create table pessoaprodutora
+(
+  id integer primary key generated always as identity,
+  pessoa_id int not null unique,
+  foreign key (pessoa_id) references pessoa(id) on delete cascade
+);
+
+
+create table avalia
+(
+  id integer primary key generated always as identity,
+  comentario text not null,
+  nota numeric(3,1) not null check (nota >= 0 and nota <= 10),
+  user_id int not null,
+  midia_id int not null,
+  foreign key (midia_id) references midia(id) on delete cascade,
+  foreign key (user_id) references usuario(id) on delete cascade
+);
+
+
+create table distribui
+(
+  id integer primary key generated always as identity,
+  midia_id int not null,
+  produtora_id int not null,
+  foreign key (produtora_id) references produtora(id) on delete cascade,
+  foreign key (midia_id) references midia(id) on delete cascade
+);
+
+
+create table produz
+(
+  id integer primary key generated always as identity,
+  midia_id int not null,
+  pessoa_produtora_id int not null,
+  foreign key (midia_id) references midia(id) on delete cascade,
+  foreign key (pessoa_produtora_id) references pessoaprodutora(id) on delete cascade
+);
+
+
+create table roteiro
+(
+  id integer primary key generated always as identity,
+  midia_id int not null,
+  roteirista_id int not null,
+  foreign key (midia_id) references midia(id) on delete cascade,
+  foreign key (roteirista_id) references roteirista(id) on delete cascade
+);
+
+
+create table direcao
+(
+  id integer primary key generated always as identity,
+  midia_id int not null,
+  diretor_id int not null,
+  foreign key (midia_id) references midia(id) on delete cascade,
+  foreign key (diretor_id) references diretor(id) on delete cascade
+);
+
+
+create table atuacao
+(
+  id integer primary key generated always as identity,
+  personagem varchar(100) not null,
+  midia_id int not null,
+  ator_id int not null,
+  foreign key (midia_id) references midia(id) on delete cascade,
+  foreign key (ator_id) references ator(id) on delete cascade
+);
+
+
+create table indicado_roteiro
+(
+  id integer primary key generated always as identity,
+  premiacao_id int not null,
+  roteiro_id int not null,
+  foreign key (premiacao_id) references premiacao(id) on delete cascade,
+  foreign key (roteiro_id) references roteiro(id) on delete cascade
+);
+
+
+create table indicado_atuacao
+(
+  id integer primary key generated always as identity,
+  premiacao_id int not null,
+  atuacao_id int not null,
+  foreign key (premiacao_id) references premiacao(id) on delete cascade,
+  foreign key (atuacao_id) references atuacao(id) on delete cascade
+);
+
+
+create table indicado_direcao
+(
+  id integer primary key generated always as identity,
+  premiacao_id int not null,
+  direcao_id int not null,
+  foreign key (premiacao_id) references premiacao(id) on delete cascade,
+  foreign key (direcao_id) references direcao(id) on delete cascade
+);
+
+
+create table genero
+(
+  id integer primary key generated always as identity,
+  genero varchar(50) not null,
+  midia_id int not null,
+  foreign key (midia_id) references midia(id) on delete cascade
+);
+
+
+create table sites_oficiais
+(
+  id integer primary key generated always as identity,
+  url varchar(255) not null,
+  pessoa_id int not null,
+  foreign key (pessoa_id) references pessoa(id) on delete cascade
+);
+
+
+create table funcoes
+(
+  id integer primary key generated always as identity,
+  funcao varchar(50) not null,
+  pessoa_id int not null,
+  foreign key (pessoa_id) references pessoa(id) on delete cascade
+);
+
+
+create table temporada
+(
+  id integer primary key generated always as identity,
+  ano int not null check (ano > 1700),
+  numero_de_episodios int not null check (numero_de_episodios > 0),
+  serie_id int not null,
+  foreign key (serie_id) references serie(id) on delete cascade
+);
+
+
+create table episodio
+(
+  id integer primary key generated always as identity,
+  midia_id int not null,
+  temporada_id int not null,
+  foreign key (midia_id) references midia(id) on delete cascade,
+  foreign key (temporada_id) references temporada(id) on delete cascade
+);
+
+--=============================================================================================================
+
+-- 1. usuario
+insert into usuario (nome_usuario, email, senha) values
+('cinéfilo_alpha', 'alpha@email.com', 'senha123'),
+('seriemaníaca', 'series@email.com', 'senha123'),
+('movie_lover', 'movies@email.com', 'senha123'),
+('popcorn_fan', 'popcorn@email.com', 'senha123'),
+('diretor_amador', 'diretor@email.com', 'senha123'),
+('crítico_de_sofá', 'critico@email.com', 'senha123'),
+('fã_de_clássicos', 'classicos@email.com', 'senha123'),
+('devorador_de_filmes', 'devorador@email.com', 'senha123'),
+('maratonista_de_séries', 'maratonista@email.com', 'senha123'),
+('espectador_casual', 'casual@email.com', 'senha123');
+
+
+-- 2. produtora
+insert into produtora (nome, cnpj, data_de_fundacao, sede, descricao) values
+('Warner Bros. Pictures', '11.222.333/0001-44', '1923-04-04', 'Burbank, CA, USA', 'Uma das maiores produtoras de cinema e televisão do mundo.'),
+('Paramount Pictures', '22.333.444/0001-55', '1912-05-08', 'Hollywood, CA, USA', 'Estúdio de cinema americano, o quinto mais antigo do mundo.'),
+('Universal Pictures', '33.444.555/0001-66', '1912-04-30', 'Universal City, CA, USA', 'Conhecida por seu logo do globo terrestre.'),
+('Columbia Pictures', '44.555.666/0001-77', '1918-01-10', 'Culver City, CA, USA', 'Parte da Sony Pictures Entertainment.'),
+('Walt Disney Pictures', '55.666.777/0001-88', '1923-10-16', 'Burbank, CA, USA', 'Famosa por suas animações e filmes para a família.'),
+('20th Century Studios', '66.777.888/0001-99', '1935-05-31', 'Century City, CA, USA', 'Anteriormente conhecida como 20th Century Fox.'),
+('A24', '77.888.999/0001-00', '2012-08-20', 'New York, NY, USA', 'Produtora independente conhecida por filmes de autor.'),
+('Legendary Entertainment', '88.999.000/0001-11', '2000-01-01', 'Burbank, CA, USA', 'Especializada em blockbusters e filmes de monstros.'),
+('HBO', '99.000.111/0001-22', '1972-11-08', 'New York, NY, USA', 'Canal de TV por assinatura conhecido por produções de alta qualidade.'),
+('AMC Studios', '10.111.222/0001-33', '2010-01-01', 'Santa Monica, CA, USA', 'Braço de produção do canal AMC, focado em séries de TV.');
+
+
+-- 3. pessoa (Atores, Diretores, Roteiristas, Produtores)
+insert into pessoa (nome, data_de_nascimento, altura, local_de_nascimento) values
+-- Atores
+('Tom Hanks', '1956-07-09', 1.83, 'Concord, CA, USA'), -- Pessoa ID 1
+('Leonardo DiCaprio', '1974-11-11', 1.83, 'Hollywood, CA, USA'), -- Pessoa ID 2
+('Morgan Freeman', '1937-06-01', 1.88, 'Memphis, TN, USA'), -- Pessoa ID 3
+('Scarlett Johansson', '1984-11-22', 1.60, 'New York, NY, USA'), -- Pessoa ID 4
+('Robert Downey Jr.', '1965-04-04', 1.74, 'New York, NY, USA'), -- Pessoa ID 5
+('Bryan Cranston', '1956-03-07', 1.79, 'Hollywood, CA, USA'), -- Pessoa ID 6
+-- Diretores
+('Christopher Nolan', '1970-07-30', 1.81, 'Londres, Reino Unido'), -- Pessoa ID 7
+('Steven Spielberg', '1946-12-18', 1.72, 'Cincinnati, OH, USA'), -- Pessoa ID 8
+('Quentin Tarantino', '1963-03-27', 1.85, 'Knoxville, TN, USA'), -- Pessoa ID 9
+('James Cameron', '1954-08-16', 1.88, 'Kapuskasing, Canadá'), -- Pessoa ID 10
+('Peter Jackson', '1961-10-31', 1.69, 'Pukerua Bay, Nova Zelândia'), -- Pessoa ID 11
+-- Roteiristas
+('Vince Gilligan', '1967-02-10', 1.80, 'Richmond, VA, USA'), -- Pessoa ID 12
+('Aaron Sorkin', '1961-06-09', 1.78, 'New York, NY, USA'), -- Pessoa ID 13
+('Greta Gerwig', '1983-08-04', 1.75, 'Sacramento, CA, USA'), -- Pessoa ID 14 (Também Atriz, Diretora e Roteirista)
+-- Produtores
+('Kevin Feige', '1973-06-02', 1.84, 'Boston, MA, USA'), -- Pessoa ID 15
+('J.J. Abrams', '1966-06-27', 1.70, 'New York, NY, USA'), -- Pessoa ID 16
+('Kathleen Kennedy', '1953-06-05', 1.65, 'Berkeley, CA, USA'); -- Pessoa ID 17
+
+
+-- 4. Funções (Ator, Diretor, etc.)
+insert into ator (pessoa_id) values (1), (2), (3), (4), (5), (6), (14); -- IDs de Ator: 1 a 7
+
+insert into diretor (pessoa_id) values (7), (8), (9), (10), (11), (14); -- IDs de Diretor: 1 a 6
+
+insert into roteirista (pessoa_id) values (9), (10), (11), (12), (13), (14); -- IDs de Roteirista: 1 a 6
+
+insert into pessoaprodutora (pessoa_id) values (15), (16), (17), (10), (11); -- IDs de PessoaProdutora: 1 a 5
+
+
+-- 5. midia (Filmes e Episódios de Séries)
+insert into midia (titulo, enredo, data_de_publicacao, pais_de_origem, faixa_etaria_indicada, tipo, tempo_de_duracao, faturamento) values
+('Forrest Gump', 'A história dos Estados Unidos através dos olhos de um homem com baixo QI.', '1994-07-06', 'USA', 12, 'Filme', 142, 678200000), -- Mídia ID 1
+('O Resgate do Soldado Ryan', 'Durante a Segunda Guerra, um grupo de soldados busca por um paraquedista.', '1998-07-24', 'USA', 16, 'Filme', 169, 482300000), -- Mídia ID 2
+('Náufrago', 'Um executivo da FedEx sobrevive a um acidente de avião e fica preso em uma ilha deserta.', '2000-12-22', 'USA', 12, 'Filme', 143, 429600000), -- Mídia ID 3
+('À Espera de um Milagre', 'A vida de um guarda de corredor da morte durante a Grande Depressão.', '1999-12-10', 'USA', 14, 'Filme', 189, 286800000), -- Mídia ID 4
+('A Origem', 'Um ladrão que rouba informações ao entrar no subconsciente das pessoas.', '2010-07-16', 'USA', 14, 'Filme', 148, 836800000), -- Mídia ID 5
+('Homem de Ferro', 'Um industrial bilionário constrói uma armadura de alta tecnologia.', '2008-05-02', 'USA', 12, 'Filme', 126, 585800000), -- Mídia ID 6
+('Avatar', 'Um paraplégico fuzileiro naval enviado à lua Pandora em uma missão única.', '2009-12-18', 'USA', 12, 'Filme', 162, 2923000000), -- Mídia ID 7
+('O Senhor dos Anéis: A Sociedade do Anel', 'Um jovem hobbit herda um anel poderoso que deve ser destruído.', '2001-12-19', 'New Zealand', 12, 'Filme', 178, 898000000), -- Mídia ID 8
+('Barbie', 'Barbie sofre uma crise que a leva a questionar seu mundo e sua existência.', '2023-07-21', 'USA', 12, 'Filme', 114, 1446000000), -- Mídia ID 9
+('Pulp Fiction: Tempo de Violência', 'Várias histórias interligadas de crime em Los Angeles.', '1994-10-14', 'USA', 18, 'Filme', 154, 213900000), -- Mídia ID 10
+('The Dark Knight', 'Batman enfrenta seu maior inimigo, o Coringa.', '2008-07-18', 'USA', 14, 'Filme', 152, 1006000000), -- Mídia ID 11
+('Breaking Bad: Ozymandias', 'As consequências das ações de Walter White atingem um clímax devastador.', '2013-09-15', 'USA', 16, 'Episódio de Série', 47, 0), -- Mídia ID 12
+('Game of Thrones: Winter Is Coming', 'O Lorde Eddard Stark é convidado a servir como Mão do Rei.', '2011-04-17', 'USA', 16, 'Episódio de Série', 62, 0), -- Mídia ID 13
+('The Office: Pilot', 'Um documentário acompanha o dia a dia dos funcionários da Dunder Mifflin.', '2005-03-24', 'USA', 12, 'Episódio de Série', 22, 0), -- Mídia ID 14
+('Friends: The One Where Monica Gets a Roommate', 'Rachel foge de seu casamento e encontra sua amiga de infância Monica.', '1994-09-22', 'USA', 12, 'Episódio de Série', 22, 0), -- Mídia ID 15
+('Stranger Things: Chapter One: The Vanishing of Will Byers', 'Um garoto desaparece misteriosamente em uma pequena cidade.', '2016-07-15', 'USA', 14, 'Episódio de Série', 47, 0); -- Mídia ID 16
+
+
+-- 6. serie
+insert into serie (nome, sinopse, nota, numero_de_temporadas, ano_de_inicio, ano_de_fim, faturamento) values
+('Breaking Bad', 'Um professor de química com câncer terminal começa a produzir metanfetamina.', 9.5, 5, 2008, 2013, 100000000), -- Série ID 1
+('Game of Thrones', 'Nove famílias nobres lutam pelo controle da terra mítica de Westeros.', 8.9, 8, 2011, 2019, 3000000000), -- Série ID 2
+('The Office (US)', 'A rotina de um grupo de funcionários de escritório em Scranton, Pensilvânia.', 9.0, 9, 2005, 2013, 150000000), -- Série ID 3
+('Friends', 'As vidas, amores e desventuras de seis amigos em Nova York.', 8.9, 10, 1994, 2004, 1400000000), -- Série ID 4
+('Stranger Things', 'Quando um garoto desaparece, sua mãe e amigos devem enfrentar forças aterrorizantes.', 8.7, 4, 2016, null, 500000000); -- Série ID 5
+
+
+-- 7. temporada
+insert into temporada (serie_id, ano, numero_de_episodios) values
+(1, 2013, 16), (2, 2011, 10), (3, 2005, 6), (4, 1994, 24), (5, 2016, 8);
+
+-- 8. episodio (Ligando Mídia à Temporada)
+insert into episodio (midia_id, temporada_id) values
+(12, 1), (13, 2), (14, 3), (15, 4), (16, 5);
+
+-- 9. atuacao (Ligando Atores a Mídias usando os IDs da tabela Ator)
+insert into atuacao (ator_id, midia_id, personagem) values
+(1, 1, 'Forrest Gump'), (1, 2, 'Captain John H. Miller'), (1, 3, 'Chuck Noland'), (1, 4, 'Paul Edgecomb'), -- Tom Hanks (ator_id=1) em 4 filmes
+(2, 5, 'Cobb'), -- Leonardo DiCaprio (ator_id=2)
+(5, 6, 'Tony Stark / Homem de Ferro'), -- Robert Downey Jr. (ator_id=5)
+(6, 12, 'Walter White'), -- Bryan Cranston (ator_id=6)
+(7, 9, 'Barbie'); -- Greta Gerwig (ator_id=7)
+
+
+-- 10. direcao (Ligando Diretores a Mídias usando os IDs da tabela Diretor)
+insert into direcao (diretor_id, midia_id) values
+(1, 5), -- Christopher Nolan (diretor_id=1) para 'A Origem'
+(1, 11),-- Christopher Nolan (diretor_id=1) para 'The Dark Knight'
+(2, 2), -- Steven Spielberg (diretor_id=2) para 'O Resgate do Soldado Ryan'
+(3, 10),-- Quentin Tarantino (diretor_id=3) para 'Pulp Fiction'
+(4, 7), -- James Cameron (diretor_id=4) para 'Avatar'
+(5, 8), -- Peter Jackson (diretor_id=5) para 'O Senhor dos Anéis'
+(6, 9); -- Greta Gerwig (diretor_id=6) para 'Barbie'
+
+
+-- 11. roteiro (Ligando Roteiristas a Mídias usando os IDs da tabela Roteirista)
+insert into roteiro (roteirista_id, midia_id) values
+(1, 10), -- Quentin Tarantino (roteirista_id=1) para 'Pulp Fiction'
+(2, 7),  -- James Cameron (roteirista_id=2) para 'Avatar'
+(3, 8),  -- Peter Jackson (roteirista_id=3) para 'O Senhor dos Anéis'
+(4, 12), -- Vince Gilligan (roteirista_id=4) para 'Breaking Bad'
+(6, 9); -- Greta Gerwig (roteirista_id=6) para 'Barbie'
+
+
+-- 12. premiacao
+insert into premiacao (nome, ano, categoria, descricao, organizacao) values
+('Oscar', 2011, 'Melhor Diretor', 'Prêmio para direção excepcional.', 'Academia de Artes e Ciências Cinematográficas'),
+('Globo de Ouro', 2009, 'Melhor Diretor', 'Prêmio concedido pela Associação de Imprensa Estrangeira de Hollywood.', 'HFPA'),
+('Emmy Awards', 2014, 'Melhor Roteiro para Série Dramática', 'Prêmio para roteiro excepcional em série de drama.', 'Academia de Artes & Ciências Televisivas'),
+('Oscar', 1995, 'Melhor Ator', 'Prêmio para atuação masculina principal.', 'Academia de Artes e Ciências Cinematográficas'),
+('BAFTA', 2016, 'Melhor Ator', 'Prêmio da Academia Britânica de Artes do Cinema e Televisão.', 'BAFTA'),
+('Critics Choice Awards', 2011, 'Melhor Filme', 'Prêmio escolhido por críticos de cinema.', 'Broadcast Film Critics Association'),
+('Festival de Cannes', 1994, 'Palme dOr', 'Prêmio máximo do festival.', 'Festival de Cannes'),
+('Sindicato dos Roteiristas da América', 2024, 'Melhor Roteiro Original', 'Prêmio do sindicato da classe.', 'WGA'),
+('Sindicato dos Diretores da América', 2010, 'Melhor Direção em Filme', 'Prêmio do sindicato da classe.', 'DGA'),
+('Sindicato dos Atores', 2014, 'Melhor Ator em Série Dramática', 'Prêmio do sindicato da classe.', 'SAG-AFTRA');
+
+
+-- 13. indicado_direcao (CORRIGIDO)
+-- Removemos as indicações inconsistentes
+insert into indicado_direcao (premiacao_id, direcao_id) values
+(1, 1), -- (ID Prêmio 1: Oscar 2011, ID Direção 1: Nolan/A Origem)
+(9, 5); -- (ID Prêmio 9: Sindicato Diretores 2010, ID Direção 5: Cameron/Avatar)
+
+-- 14. indicado_roteiro (CORRIGIDO)
+-- Removemos as indicações inconsistentes
+insert into indicado_roteiro (premiacao_id, roteiro_id) values
+(3, 4), -- (ID Prêmio 3: Emmy 2014, ID Roteiro 4: Roteiro/Ozymandias)
+(8, 5), -- (ID Prêmio 8: Sindicato Roteiristas 2024, ID Roteiro 5: Roteiro/Barbie)
+(7, 1); -- (ID Prêmio 7: Cannes 1994, ID Roteiro 1: Roteiro/Pulp Fiction)
+
+-- 15. indicado_atuacao (CORRIGIDO)
+-- Removemos as indicações inconsistentes
+insert into indicado_atuacao (premiacao_id, atuacao_id) values
+(4, 1), -- (ID Prêmio 4: Oscar 1995, ID Atuação 1: Hanks/Forrest Gump)
+(10, 7); -- (ID Prêmio 10: Sindicato Atores 2014, ID Atuação 7: Cranston/Walter White)
+
+-- 16. genero
+insert into genero (midia_id, genero) values
+(1, 'Drama'), (1, 'Romance'), (2, 'Guerra'), (4, 'Fantasia'), (5, 'Ficção Científica'),
+(7, 'Aventura'), (8, 'Fantasia'), (9, 'Comédia'), (10, 'Crime'), (12, 'Crime'), (13, 'Fantasia'),
+(14, 'Comédia'), (15, 'Comédia'), (16, 'Terror');
+
+
+-- 17. distribui
+insert into distribui (midia_id, produtora_id) values
+(1, 2), (2, 2), (3, 6), (4, 1), (5, 1), (6, 2), (7, 6), (8, 4), (9, 1), (10, 7), (12, 10), (13, 9);
+
+
+-- 18. avalia
+insert into avalia (user_id, midia_id, nota, comentario) values
+(1, 1, 9.8, 'Obra-prima!'), (2, 12, 10, 'O melhor episódio de todos!'), (3, 5, 9.5, 'Incrível e complexo.'),
+(4, 15, 8.0, 'Um clássico da TV.'), (5, 8, 10, 'Perfeito em todos os sentidos.'),
+(6, 13, 9.2, 'Começo épico.'), (7, 9, 8.8, 'Divertido e inteligente.'), (8, 16, 9.0, 'Nostálgico e assustador.');
+
+
+-- 19. produz
+insert into produz (midia_id, pessoa_produtora_id) values
+(6, 1), (7, 4), (8, 5), (9, 1), (16, 2);
+
+
+-- 20. sites_oficiais
+insert into sites_oficiais (pessoa_id, url) values
+(1, 'http://tomhanks.com'), (2, 'http://leodicaprio.com'), (8, 'http://spielberg.com'),
+(9, 'http://tarantino.info'), (10, 'http://jamescameron.com');
+
+
+-- 21. funcoes
+insert into funcoes (pessoa_id, funcao) values
+(1, 'Ator'), (1, 'Produtor'), (2, 'Ator'), (7, 'Diretor'), (10, 'Diretor'),
+(10, 'Roteirista'), (12, 'Roteirista'), (14, 'Diretora'), (14, 'Roteirista'), (14, 'Atriz'),
+(15, 'Produtor'), (16, 'Produtor');
+
+--=============================================================================================================
+
+insert into produtora (nome, cnpj, data_de_fundacao, sede, descricao) values
+('Netflix', '22.222.222/0001-22', '1997-08-29', 'Los Gatos, CA', 'Serviço de streaming global e produtora.'),
+('Miramax', '44.444.444/0001-44', '1979-10-01', 'Los Angeles, CA', 'Produtora de filmes conhecida por filmes independentes.');
+
+insert into pessoa (nome, data_de_nascimento, altura, local_de_nascimento) values
+('Keanu Reeves', '1964-09-02', 1.86, 'Beirute, Líbano'), -- 18
+('Lana Wachowski', '1965-06-21', 1.79, 'Chicago, IL'), -- 19
+('Lilly Wachowski', '1967-12-29', 1.81, 'Chicago, IL'), -- 20
+('Matthew McConaughey', '1969-11-04', 1.82, 'Uvalde, TX'), -- 21
+('Anne Hathaway', '1982-11-12', 1.73, 'Brooklyn, NY'), -- 22
+('Cillian Murphy', '1976-05-25', 1.75, 'Douglas, Irlanda'), -- 23
+('Uma Thurman', '1970-04-29', 1.81, 'Boston, MA'), -- 24
+('Bob Odenkirk', '1962-10-22', 1.75, 'Berwyn, IL'), -- 25
+('Jenna Ortega', '2002-09-27', 1.55, 'Coachella Valley, CA'), -- 26
+('Tim Burton', '1958-08-25', 1.80, 'Burbank, CA'), -- 27
+('Timothée Chalamet', '1995-12-27', 1.78, 'New York, NY'), -- 28
+('Denis Villeneuve', '1967-10-03', 1.79, 'Gentilly, Canadá'); -- 29
+
+insert into ator (pessoa_id) values (18), (21), (22), (23), (24), (25), (26), (28);
+insert into diretor (pessoa_id) values (19), (20), (27), (29);
+insert into roteirista (pessoa_id) values (19), (20), (27), (29);
+
+insert into serie (nome, sinopse, nota, numero_de_temporadas, ano_de_inicio, ano_de_fim, faturamento) values
+('Better Call Saul', 'A história de como Jimmy McGill se tornou o infame advogado Saul Goodman.', 9.5, 6, 2015, 2022, 500000000),
+('Wednesday', 'Wednesday Addams investiga uma série de assassinatos em sua nova escola, a Nevermore Academy.', 8.1, 1, 2022, null, 800000000);
+
+insert into midia (titulo, enredo, data_de_publicacao, pais_de_origem, faixa_etaria_indicada, tipo, tempo_de_duracao, faturamento) values
+('The Matrix', 'Um hacker descobre a verdade chocante sobre sua realidade.', '1999-03-31', 'USA', 14, 'Filme', 136, 463500000),
+('Interestelar', 'Uma equipe de exploradores viaja através de um buraco de minhoca.', '2014-11-07', 'USA', 12, 'Filme', 169, 677500000),
+('Oppenheimer', 'A história do físico J. Robert Oppenheimer e seu papel no desenvolvimento da bomba atômica.', '2023-07-21', 'USA', 16, 'Filme', 180, 952000000),
+('Kill Bill: Vol. 1', 'A Noiva acorda de um coma e busca vingança.', '2003-10-10', 'USA', 18, 'Filme', 111, 180900000),
+('Duna: Parte Um', 'Paul Atreides deve viajar para o planeta mais perigoso do universo.', '2021-09-15', 'USA', 14, 'Filme', 155, 402000000),
+('Better Call Saul: Uno', 'Em apuros financeiros, Jimmy McGill tenta conseguir um grande cliente.', '2015-02-08', 'USA', 14, 'Episódio de Série', 53, 0),
+('Wednesday: Wednesday''s Child Is Full of Woe', 'Wednesday é expulsa de sua escola e transferida para a Nevermore Academy.', '2022-11-16', 'USA', 12, 'Episódio de Série', 59, 0);
+
+insert into temporada (serie_id, ano, numero_de_episodios) values
+(6, 2015, 10), -- Better Call Saul S1
+(7, 2022, 8); -- Wednesday S1
+
+insert into episodio (midia_id, temporada_id) values
+(22, 6), -- BCS S1E1 ('Uno')
+(23, 7); -- Wednesday S1E1
+
+insert into atuacao (ator_id, midia_id, personagem) values
+(8, 17, 'Neo'),                      -- Keanu Reeves em Matrix
+(9, 18, 'Cooper'),                   -- Matthew McConaughey em Interestelar
+(10, 18, 'Brand'),                   -- Anne Hathaway em Interestelar
+(11, 19, 'J. Robert Oppenheimer'),   -- Cillian Murphy em Oppenheimer
+(12, 20, 'A Noiva (Beatrix Kiddo)'), -- Uma Thurman em Kill Bill
+(13, 22, 'Jimmy McGill'),            -- Bob Odenkirk em Better Call Saul
+(14, 23, 'Wednesday Addams'),        -- Jenna Ortega em Wednesday
+(15, 21, 'Paul Atreides');           -- Timothée Chalamet em Duna
+
+insert into direcao (diretor_id, midia_id) values
+(7, 17), (8, 17), -- Wachowskis para Matrix
+(1, 18), -- Christopher Nolan para Interestelar
+(1, 19), -- Christopher Nolan para Oppenheimer
+(3, 20), -- Quentin Tarantino para Kill Bill
+(9, 21), -- Denis Villeneuve para Duna
+(10, 23); -- Tim Burton para Wednesday
+
+insert into roteiro (roteirista_id, midia_id) values
+(7, 17),  -- Lana Wachowski em Matrix
+(8, 17),  -- Lilly Wachowski em Matrix
+(1, 18),  -- Christopher Nolan em Interestelar
+(1, 19),  -- Christopher Nolan em Oppenheimer
+(3, 20),  -- Quentin Tarantino em Kill Bill
+(9, 21), -- Denis Villeneuve em Duna
+(10, 23);  -- Tim Burton em Wednesday
+
+insert into genero (midia_id, genero) values
+(17, 'Ficção Científica'), (17, 'Ação'),
+(18, 'Ficção Científica'), (18, 'Drama'),
+(19, 'Drama'), (19, 'Biografia'),
+(20, 'Ação'), (20, 'Crime'),
+(21, 'Ficção Científica'), (21, 'Aventura'),
+(22, 'Drama'), (22, 'Crime'),
+(23, 'Comédia'), (23, 'Fantasia');
+
+insert into distribui (midia_id, produtora_id) values
+(17, 1), -- Matrix (Warner Bros.)
+(18, 2), -- Interestelar (Paramount)
+(19, 3), -- Oppenheimer (Universal)
+(20, 12), -- Kill Bill (Miramax)
+(21, 1), -- Duna (Warner Bros.)
+(22, 10), -- Better Call Saul (AMC)
+(23, 11); -- Wednesday (Netflix)
+
+--=============================================================================================================
+
+insert into midia (titulo, tipo, data_de_publicacao, faturamento, enredo, tempo_de_duracao, pais_de_origem, faixa_etaria_indicada) values
+('Box Cutter', 'Episódio de Série', '2011-07-17', 0, 'Walt e Skyler compram o lava-rápido; Gus acerta as contas com um parceiro.', 47, 'EUA', 18),
+('Thirty-Eight Snub', 'Episódio de Série', '2011-07-24', 0, 'Walt compra uma arma e tenta lidar com o drama com Gus.', 47, 'EUA', 18),
+('Open House', 'Episódio de Série', '2011-07-31', 0, 'Skyler tenta comprar o lava-rápido; Walter visita Jesse e Mike em uma viagem de negócios.', 47, 'EUA', 18),
+('You Reap What You Sow', 'Episódio de Série', '2022-12-14', 0, 'Wednesday busca a ajuda de uma parente para descobrir mais sobre o monstro.', 48, 'EUA', 14),
+('Quid Pro Quo', 'Episódio de Série', '2022-12-14', 0, 'Um baile na Academia Nevermore tem consequências mortais.', 52, 'EUA', 14);
+
+insert into episodio (midia_id, temporada_id) values
+(24, 1), 
+(25, 1), 
+(26, 1),
+(27, 7),
+(28, 7);
+
+insert into atuacao (ator_id, midia_id, personagem) values
+(6, 24, 'Walter White'),
+(6, 25, 'Walter White'),
+(6, 26, 'Walter White'),
+(14, 27, 'Wednesday Addams'),
+(14, 28, 'Wednesday Addams');
+
+
+insert into direcao (diretor_id, midia_id) values
+(9, 27), -- Tim Burton (Diretor ID 9)
+(9, 28); -- Tim Burton (Diretor ID 9)
+
+insert into roteiro (roteirista_id, midia_id) values
+(4, 24), -- Vince Gilligan (Roteirista ID 4)
+(4, 25), -- Vince Gilligan (Roteirista ID 4)
+(4, 26), -- Vince Gilligan (Roteirista ID 4)
+(9, 27), -- Tim Burton (Roteirista ID 9)
+(9, 28); -- Tim Burton (Roteirista ID 9)
+
+insert into genero (midia_id, genero) values
+(24, 'Drama'),
+(25, 'Drama'),
+(26, 'Drama'),
+(27, 'Fantasia'),
+(28, 'Fantasia');
